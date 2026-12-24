@@ -1,5 +1,11 @@
 {
-  "appId": "shabiran.mallah",
+  "appId": "Shabiran.Mallah",
   "appName": "Shabiran Mallah",
-  "webDir": "www"
+  "webDir": "www",
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    }
+  }
 }

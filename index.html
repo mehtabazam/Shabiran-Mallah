@@ -70,6 +70,45 @@ td{padding:9px 0;border-bottom:1px solid var(--line)}
 .item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
 .item .r3{display:grid;grid-template-columns:68px 1fr auto;gap:8px;align-items:center;margin-top:8px}
 .empty{padding:24px;text-align:center;color:var(--muted)}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:20px 18px 16px;color:#fff;background:linear-gradient(135deg,#5E1239 0%,#8A2552 48%,#B03A6B 100%);box-shadow:0 14px 30px rgba(138,37,82,.32)}
+.hero:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#F6D58E,#E0A93B,#F6D58E)}
+.hero .orb{position:absolute;border-radius:50%;pointer-events:none}
+.hero .o1{width:200px;height:200px;right:-70px;top:-80px;background:radial-gradient(circle,rgba(255,214,150,.38),transparent 70%)}
+.hero .o2{width:160px;height:160px;left:-60px;bottom:-70px;background:radial-gradient(circle,rgba(255,255,255,.2),transparent 70%)}
+.hero>div,.hero>svg{position:relative}
+.hl{font-size:12.5px;letter-spacing:.7px;text-transform:uppercase;color:#FFE2A8;font-weight:700}
+.badge{font-size:11px;font-weight:600;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:3px 10px;border-radius:20px}
+.big{font-weight:800;letter-spacing:-1px;margin:8px 0 2px;line-height:1.1;white-space:nowrap}
+.hs{font-size:12.5px;color:rgba(255,255,255,.9)}
+.glass3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.gl{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);border-radius:14px;padding:9px 10px}
+.gl span{display:block;font-size:11px;color:rgba(255,255,255,.88)}
+.gl b{display:block;font-size:14px;margin-top:3px;white-space:nowrap}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 6px 16px rgba(176,58,107,.08)}
+.kpi b{display:block;font-size:19px;margin-top:4px;white-space:nowrap}
+.ico{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i1{background:linear-gradient(135deg,#FCE4EC,#F6C1D5);color:#8A2552}
+.i2{background:linear-gradient(135deg,#FFF1D6,#FBD98F);color:#7A4B00}
+.i3{background:linear-gradient(135deg,#E3EEFB,#BCD6F4);color:#0B4A85}
+.i4{background:linear-gradient(135deg,#DDF1E7,#B5E2CB);color:#0B5A3A}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 6px 16px rgba(176,58,107,.08)}
+.ct{font-size:16px;font-weight:700}
+.seg{display:flex;height:12px;border-radius:8px;overflow:hidden;background:#F3E7EC}
+.seg i{display:block;height:100%}
+.lg{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.bar2{height:8px;border-radius:6px;background:#F3E7EC;overflow:hidden}
+.bar2 i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#D9648F,#8A2552)}
+@keyframes gro{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:gro .8s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){.grow{animation:none}}
+.phs{display:flex;gap:8px;flex-wrap:wrap}
+.th{position:relative;width:80px;height:80px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--soft);padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:10px;text-align:center}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .x{position:absolute;top:3px;right:3px;width:28px;height:28px;border-radius:14px;background:rgba(0,0,0,.65);color:#fff;border:0;font-size:18px;line-height:1;cursor:pointer;padding:0}
+.cth{width:56px;height:56px;border-radius:12px;overflow:hidden;flex:none;background:var(--soft);border:1px solid var(--line)}
+.cth img{width:100%;height:100%;object-fit:cover;display:block}
 @media print{
   body{background:#fff}
   .nav,.bar,.fab,.noprint,.top{display:none!important}
@@ -108,7 +147,9 @@ function load(){
 }
 var memOnly=false;
 function save(){
+  db.updatedAt=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){memOnly=true;}
+  cloudSchedule();
 }
 function sub(o){return o.items.reduce(function(s,i){return s+i.q*i.r;},0);}
 function total(o){return sub(o)-(o.discount||0);}
@@ -131,6 +172,276 @@ var ICON={
  admin:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>'
 };
 
+/* ---------- cloud: Google login + automatic backup ---------- */
+var FBCFG={apiKey:"AIzaSyCjD9l4L0zwSve4ruNHHbhDEhwIP2UrNmA",authDomain:"shabiran-mallah.firebaseapp.com",projectId:"shabiran-mallah",storageBucket:"shabiran-mallah.firebasestorage.app",messagingSenderId:"28794284240",appId:"1:28794284240:android:5c9a5f64d0f4f341a296d5"};
+var CLOUD={user:null,status:"",timer:null,pending:false,offline:false,api:null};
+function cloudApi(){
+  if(window.__SM_API)return window.__SM_API;
+  if(CLOUD.api)return CLOUD.api;
+  var mods=null;
+  function fb(){
+    if(mods)return mods;
+    var base="https://www.gstatic.com/firebasejs/10.14.1/";
+    mods=Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]).then(function(m){
+      var app=m[0].initializeApp(FBCFG);
+      return {au:m[1],fs:m[2],auth:m[1].getAuth(app),store:m[2].getFirestore(app)};
+    }).catch(function(e){mods=null;throw e;});
+    return mods;
+  }
+  function ref(f){
+    if(!f.auth.currentUser)throw new Error("Login nahi hai");
+    return f.fs.doc(f.store,"users",f.auth.currentUser.uid,"backup","main");
+  }
+  CLOUD.api={
+    current:function(){return fb().then(function(f){return new Promise(function(res){var un=f.au.onAuthStateChanged(f.auth,function(u){un();res(u?{uid:u.uid,email:u.email}:null);});});});},
+    signIn:function(){
+      var P=plug("FirebaseAuthentication");
+      if(!P)return Promise.reject(new Error("Google plugin nahi mila"));
+      return P.signInWithGoogle().then(function(r){
+        var idt=r&&r.credential&&r.credential.idToken;
+        if(!idt)throw new Error("Google se token nahi mila");
+        return fb().then(function(f){return f.au.signInWithCredential(f.auth,f.au.GoogleAuthProvider.credential(idt));});
+      }).then(function(uc){return {uid:uc.user.uid,email:uc.user.email};});
+    },
+    signOut:function(){
+      var P=plug("FirebaseAuthentication");
+      return fb().then(function(f){return f.au.signOut(f.auth);}).catch(function(){}).then(function(){return P?P.signOut():null;}).catch(function(){});
+    },
+    push:function(json,ts){return fb().then(function(f){return f.fs.setDoc(ref(f),{json:json,ts:ts});});},
+    pull:function(){return fb().then(function(f){return f.fs.getDoc(ref(f));}).then(function(s){return s.exists()?{json:s.data().json,ts:s.data().ts}:null;});}
+  };
+  return CLOUD.api;
+}
+function errText(e){return (e&&e.message)?e.message:String(e||"");}
+function fmtTime(ts){return new Date(ts).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}
+function cloudStatus(t){CLOUD.status=t;var e=document.getElementById("cst");if(e)e.textContent=t;}
+function cloudSchedule(){
+  if(!CLOUD.user)return;
+  clearTimeout(CLOUD.timer);cloudStatus("Backup ka intezar...");
+  CLOUD.timer=setTimeout(cloudPush,2500);
+}
+function cloudPush(){
+  if(!CLOUD.user)return Promise.resolve();
+  clearTimeout(CLOUD.timer);cloudStatus("Backup ho raha hai...");
+  return cloudApi().push(JSON.stringify(db),db.updatedAt||Date.now()).then(function(){
+    CLOUD.pending=false;cloudStatus("Backup ho gaya: "+fmtTime(Date.now()));
+  }).catch(function(e){
+    CLOUD.pending=true;cloudStatus("Backup nahi hua ("+errText(e)+"). Internet aane par khud dobara hoga.");
+  });
+}
+function isEmptyDb(){return !db.clients.length&&!db.orders.length;}
+function applyCloud(r){
+  var j=JSON.parse(r.json);
+  if(!j||!j.biz||!Array.isArray(j.clients)||!Array.isArray(j.orders))throw new Error("Cloud ka data sahi nahi");
+  db=j;db.updatedAt=r.ts;
+  try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}
+}
+function cloudSync(){
+  cloudStatus("Cloud check ho raha hai...");
+  return cloudApi().pull().then(function(r){
+    if(!r)return cloudPush();
+    if(isEmptyDb()){applyCloud(r);cloudStatus("Cloud se data wapas aa gaya: "+fmtTime(r.ts));S.keepScroll=false;render();return;}
+    if(r.ts>(db.updatedAt||0)+1000){
+      var m=modal('<h2 style="margin-bottom:8px;font-size:20px">Cloud mein naya data hai</h2><p class="muted">Cloud ka backup: '+fmtTime(r.ts)+'<br>Is phone ka data: '+(db.updatedAt?fmtTime(db.updatedAt):"-")+'</p><div class="grid2"><button class="btn" id="cu">Cloud ka data lein</button><button class="btn alt" id="pu">Phone ka data rakhein</button></div>');
+      m.querySelector("#cu").onclick=function(){try{applyCloud(r);cloudStatus("Cloud se data aa gaya: "+fmtTime(r.ts));}catch(e){cloudStatus(errText(e));}m.remove();render();};
+      m.querySelector("#pu").onclick=function(){m.remove();cloudPush();};
+      return;
+    }
+    return cloudPush();
+  }).catch(function(e){cloudStatus("Cloud se rabta nahi hua: "+errText(e));});
+}
+function cloudBoot(){
+  var timeout=new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"));},8000);});
+  return Promise.race([cloudApi().current(),timeout]).then(function(u){
+    S.boot=false;
+    if(u){CLOUD.user=u;S.unlocked=true;render();return cloudSync();}
+    S.unlocked=false;try{localStorage.removeItem("sm_mode");}catch(e){}
+    render();
+  }).catch(function(){
+    S.boot=false;S.unlocked=true;CLOUD.offline=true;cloudStatus("Offline: Google login baad mein check hoga");render();
+  });
+}
+window.addEventListener("online",function(){
+  if(CLOUD.user&&CLOUD.pending)cloudPush();
+  else if(!CLOUD.user&&CLOUD.offline){CLOUD.offline=false;cloudBoot();}
+});
+function bootScreen(){
+  return '<div class="scr login"><img src="'+LOGO_ROUND+'" alt="Shabiran Mallah"><div class="muted" style="font-size:15px">Khul raha hai...</div></div>';
+}
+function nativeLogin(){
+  return '<div class="scr login"><img src="'+LOGO_ROUND+'" alt="Shabiran Mallah">'+
+   '<h1 style="font-size:24px">Order &amp; Invoice Manager</h1><div class="muted" style="font-size:15px">Owner sign in</div>'+
+   '<button class="btn alt full" data-act="gl" style="min-height:56px;font-size:16px"'+(S.busy?" disabled":"")+'><span style="width:28px;height:28px;border-radius:14px;background:var(--soft);color:#8A2552;display:inline-flex;align-items:center;justify-content:center;font-weight:700">G</span>'+(S.busy?"Ruk jayein...":"Continue with Google")+'</button>'+
+   '<div class="err" id="err" role="alert" style="width:100%;word-break:break-word">'+esc(S.err)+'</div>'+
+   '<div class="panel" style="width:100%;text-align:left"><div style="font-size:14px;line-height:1.6">'+
+   '<div><span class="ok-i">✓</span>Data aap ki Gmail ke saath cloud mein khud save hota hai</div>'+
+   '<div><span class="ok-i">✓</span>Naye phone par isi Gmail se login karte hi data wapas</div>'+
+   '<div><span class="ok-i">✓</span>Internet na ho to bhi app chalti hai</div></div></div>'+
+   '<button data-act="skipLogin" style="border:0;background:none;color:var(--muted);text-decoration:underline;min-height:44px;cursor:pointer;font-size:14px">Bina login ke chalayein (sirf phone mein)</button></div>';
+}
+
+/* ---------- photos (stay on this phone, IndexedDB) ---------- */
+var IDBP=null,PURL={};
+function pdb(){
+  if(IDBP)return IDBP;
+  IDBP=new Promise(function(res,rej){
+    var r=indexedDB.open("sm_photos",1);
+    r.onupgradeneeded=function(){r.result.createObjectStore("p",{keyPath:"id"});};
+    r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};
+  });
+  return IDBP;
+}
+function pput(id,blob){return pdb().then(function(d){return new Promise(function(res,rej){var t=d.transaction("p","readwrite");t.objectStore("p").put({id:id,blob:blob});t.oncomplete=res;t.onerror=function(){rej(t.error);};});});}
+function pget(id){return pdb().then(function(d){return new Promise(function(res,rej){var q=d.transaction("p").objectStore("p").get(id);q.onsuccess=function(){res(q.result?q.result.blob:null);};q.onerror=function(){rej(q.error);};});});}
+function pdel(id){return pdb().then(function(d){return new Promise(function(res){var t=d.transaction("p","readwrite");t.objectStore("p").delete(id);t.oncomplete=res;t.onerror=res;});}).catch(function(){});}
+function shrink(file){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){
+      var mx=1100,w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,mx/Math.max(w,h));
+      var c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function(b){b?res(b):rej(new Error("Photo nahi ban saki"));},"image/jpeg",0.72);
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("Yeh photo khul nahi saki"));};
+    img.src=url;
+  });
+}
+function addPhotos(files,target){
+  var list=Array.prototype.slice.call(files||[]),failed="",chain=Promise.resolve();
+  list.forEach(function(f){
+    chain=chain.then(function(){return shrink(f);}).then(function(blob){
+      var id="ph_"+uid();
+      return pput(id,blob).then(function(){
+        PURL[id]=URL.createObjectURL(blob);
+        if(target==="draft"){if(S.draft)S.draft.photos.push({id:id,url:PURL[id]});}
+        else{var o=order(target);if(o){o.photos=o.photos||[];o.photos.push(id);save();}}
+      });
+    }).catch(function(e){failed=errText(e);});
+  });
+  chain.then(function(){S.keepScroll=true;render();if(failed)alert("Photo save nahi hui: "+failed);});
+}
+function loadPhotos(){
+  Array.prototype.forEach.call(document.querySelectorAll("img[data-pid-img]"),function(im){
+    var id=im.getAttribute("data-pid-img");
+    if(PURL[id]){im.src=PURL[id];return;}
+    pget(id).then(function(b){
+      if(b){PURL[id]=URL.createObjectURL(b);im.src=PURL[id];}
+      else if(im.parentNode){im.parentNode.innerHTML="<span>Photo is phone par nahi</span>";}
+    }).catch(function(){});
+  });
+}
+function photoPanel(o){
+  var ph=o.photos||[];
+  return '<div class="panel noprint"><div class="between"><div class="col"><b style="font-size:16px">Order ki photos</b><span class="muted" style="font-size:12px">Sirf aap ke liye, invoice mein nahi jati</span></div><button class="btn alt" data-act="pickPh2" style="min-height:40px;padding:0 14px">+ Add</button></div>'+
+   (ph.length?'<div class="phs" style="margin-top:10px">'+ph.map(function(id){return '<button class="th" data-act="viewPhoto" data-pid="'+id+'" aria-label="Photo bari karke dekhein"><img alt="Order photo" data-pid-img="'+id+'"></button>';}).join("")+'</div>'
+    :'<p class="muted" style="margin:8px 0 0">Abhi koi photo nahi. "+ Add" se design ya kapre ki photo lagayein.</p>')+
+   '<input id="ph2" type="file" accept="image/*" multiple hidden></div>';
+}
+function viewPhoto(id){
+  var o=order(S.oid);
+  var m=modal('<div class="between" style="margin-bottom:10px"><h2 style="font-size:18px">Order ki photo</h2><button class="btn alt" id="vx" style="min-height:40px">Close</button></div><div id="vbox" style="text-align:center"><span class="muted">Photo khul rahi hai...</span></div><button class="btn dng full" id="vd" style="margin-top:12px">Yeh photo delete karein</button>');
+  pget(id).then(function(b){
+    var box=m.querySelector("#vbox");if(!box)return;
+    if(!b){box.innerHTML='<span class="muted">Yeh photo is phone mein nahi hai (data naye phone par restore hua ho to photos saath nahi aati).</span>';return;}
+    PURL[id]=PURL[id]||URL.createObjectURL(b);
+    box.innerHTML='<img alt="Order ki photo" src="'+PURL[id]+'" style="max-width:100%;max-height:62vh;border-radius:12px;object-fit:contain">';
+  }).catch(function(){});
+  m.querySelector("#vx").onclick=function(){m.remove();};
+  m.querySelector("#vd").onclick=function(){
+    if(!confirm("Yeh photo delete karein?"))return;
+    if(o){o.photos=(o.photos||[]).filter(function(x){return x!==id;});save();}
+    pdel(id);delete PURL[id];m.remove();S.keepScroll=true;render();
+  };
+}
+
+/* ---------- dashboard helpers ---------- */
+var IC={
+ wallet:'<svg viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M3 7l12-3v3"/><circle cx="16.5" cy="13.5" r="1.2"/></svg>',
+ clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ box:'<svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+ truck:'<svg viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>'
+};
+function cmp(n){n=Math.round(n||0);if(n>=1e7)return +(n/1e7).toFixed(1)+"Cr";if(n>=1e5)return +(n/1e5).toFixed(1)+"L";if(n>=1e3)return +(n/1e3).toFixed(1)+"k";return ""+n;}
+function rsm(n){return n>=1e5?"Rs "+cmp(n):rs(n);}
+function payments(){
+  var L=[];
+  db.orders.forEach(function(o){
+    var p=(o.pays&&o.pays.length)?o.pays:(o.advance?[{t:o.created,a:o.advance}]:[]);
+    p.forEach(function(x){L.push({t:x.t,a:x.a});});
+  });
+  return L;
+}
+function stats(){
+  var now=new Date(),P=payments(),rec=0,mrec=0,billed=0,pend=0,today=0,due=0,total0=db.orders.length;
+  var cnt={"Pending":0,"In progress":0,"Delivered":0},byC={},up=[];
+  var d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  db.orders.forEach(function(o){
+    var t=total(o);billed+=t;if(bal(o)>0)pend+=bal(o);
+    cnt[o.status]=(cnt[o.status]||0)+1;
+    if(new Date(o.created).toDateString()===now.toDateString())today++;
+    var k=byC[o.clientId]||(byC[o.clientId]={id:o.clientId,sum:0,n:0});k.sum+=t;k.n++;
+    if(o.status!=="Delivered"&&o.delivery){up.push(o);if(new Date(o.delivery+"T00:00:00").getTime()-d0<=3*864e5)due++;}
+  });
+  var months=[];
+  for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({y:d.getFullYear(),m:d.getMonth(),label:d.toLocaleDateString("en-GB",{month:"short"}),val:0,cum:0});}
+  var first=new Date(months[0].y,months[0].m,1).getTime(),opening=num(db.biz.opening),before=opening;
+  P.forEach(function(x){
+    rec+=x.a;var d=new Date(x.t);
+    if(d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth())mrec+=x.a;
+    if(x.t<first)before+=x.a;
+    months.forEach(function(mo){if(mo.y===d.getFullYear()&&mo.m===d.getMonth())mo.val+=x.a;});
+  });
+  var run=before;months.forEach(function(mo){run+=mo.val;mo.cum=run;});
+  up.sort(function(a,b){return a.delivery<b.delivery?-1:1;});
+  var top=Object.keys(byC).map(function(k){return byC[k];}).sort(function(a,b){return b.sum-a.sum;}).slice(0,3);
+  var coll=Math.max(0,billed-pend);
+  return {life:opening+rec,opening:opening,rec:rec,mrec:mrec,billed:billed,pend:pend,today:today,due:due,total:total0,cnt:cnt,months:months,top:top,up:up.slice(0,3),pct:billed>0?Math.min(100,Math.round(coll/billed*100)):0,coll:coll,clients:db.clients.length};
+}
+function barChart(ms){
+  var W=318,H=156,pb=24,pt=20,n=ms.length,gap=12,bw=(W-gap*(n-1))/n,max=0;
+  ms.forEach(function(m){if(m.val>max)max=m.val;});
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Pichle 6 maheenon ki wusooli" style="display:block"><defs><linearGradient id="b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E37AA2"/><stop offset="1" stop-color="#9A2C5E"/></linearGradient><linearGradient id="b2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D58E"/><stop offset="1" stop-color="#D79A2B"/></linearGradient></defs>';
+  for(var g=0;g<4;g++){var gy=pt+(H-pt-pb)*g/3;s+='<line x1="0" x2="'+W+'" y1="'+gy+'" y2="'+gy+'" stroke="#F1D3DE" stroke-width="1" stroke-dasharray="3 4"/>';}
+  ms.forEach(function(m,i){
+    var ph=H-pt-pb,h=m.val?Math.max(6,ph*m.val/(max||1)):0,x=i*(bw+gap),y=H-pb-h,cur=i===n-1;
+    if(m.val)s+='<rect class="grow" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="8" fill="url(#'+(cur?"b2":"b1")+')" style="animation-delay:'+(i*70)+'ms"/><text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-6).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#2A1A22">'+cmp(m.val)+'</text>';
+    else s+='<rect x="'+x.toFixed(1)+'" y="'+(H-pb-3)+'" width="'+bw.toFixed(1)+'" height="3" rx="1.5" fill="#EBD5DD"/>';
+    s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle" font-size="11.5" fill="#6B5A62"'+(cur?' font-weight="700"':'')+'>'+m.label+'</text>';
+  });
+  return s+'</svg>';
+}
+function ringSvg(p){
+  var C=2*Math.PI*44,d=(C*p/100).toFixed(1);
+  return '<svg viewBox="0 0 110 110" width="116" height="116" role="img" aria-label="'+p+' percent wusool" style="flex:none"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E37AA2"/><stop offset="1" stop-color="#8A2552"/></linearGradient></defs><circle cx="55" cy="55" r="44" fill="none" stroke="#F6DCE6" stroke-width="12"/><circle cx="55" cy="55" r="44" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+d+' '+C.toFixed(1)+'" transform="rotate(-90 55 55)"/><text x="55" y="54" text-anchor="middle" font-size="24" font-weight="700" fill="#2A1A22">'+p+'%</text><text x="55" y="72" text-anchor="middle" font-size="11" fill="#6B5A62">wusool</text></svg>';
+}
+function sparkSvg(ms){
+  var W=300,H=56,pad=5,v=ms.map(function(m){return m.cum;}),mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),rg=(mx-mn)||1;
+  var pts=v.map(function(x,i){return [Math.round(i*W/(v.length-1)),mx===mn?H/2:Math.round(H-pad-(x-mn)/rg*(H-pad*2))];});
+  var line=pts.map(function(p,i){return (i?"L":"M")+p[0]+" "+p[1];}).join(" ");
+  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" width="100%" height="56" aria-hidden="true" style="display:block;margin-top:10px"><defs><linearGradient id="sa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="'+line+' L'+W+' '+H+' L0 '+H+' Z" fill="url(#sa)"/><path d="'+line+'" fill="none" stroke="#FFE2A8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+}
+function dueTxt(o){
+  var n=new Date(),d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(),days=Math.round((new Date(o.delivery+"T00:00:00").getTime()-d0)/864e5);
+  if(days<0)return {t:(-days)+" din late",c:"var(--danger)"};
+  if(days===0)return {t:"Aaj",c:"var(--danger)"};
+  if(days===1)return {t:"Kal",c:"#7A4B00"};
+  return {t:days+" din baqi",c:"var(--muted)"};
+}
+function countUp(){
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var els=document.querySelectorAll("[data-count]"),t0=null,dur=1000;
+  function f(el,v){var k=el.getAttribute("data-fmt");el.textContent=k==="rsm"?rsm(v):(k==="rs"?rs(v):Math.round(v));}
+  function step(ts){
+    if(t0===null)t0=ts;
+    var p=Math.min(1,(ts-t0)/dur),e=1-Math.pow(1-p,3);
+    Array.prototype.forEach.call(els,function(el){f(el,(+el.getAttribute("data-count"))*e);});
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
 /* ---------- screens ---------- */
 function nav(){
   var t=[["home","Home"],["clients","Clients"],["orders","Orders"],["inv","Invoices"],["admin","Admin"]];
@@ -141,11 +452,13 @@ function nav(){
 function orderCard(o,showPay){
   var items=o.items.map(function(i){return esc(i.n);}).join(", ");
   var st=showPay?pay(o):o.status;
-  return '<div class="panel tap" data-act="open" data-id="'+o.id+'"><div class="between"><b style="font-size:16px">'+esc(cname(o))+'</b><span class="pill '+pc(st)+'">'+esc(st)+'</span></div>'+
+  var th=(o.photos&&o.photos.length)?'<div class="cth"><img alt="Order photo" data-pid-img="'+o.photos[0]+'"></div>':"";
+  return '<div class="panel tap row" data-act="open" data-id="'+o.id+'" style="align-items:flex-start">'+th+'<div style="flex:1;min-width:0"><div class="between"><b style="font-size:16px">'+esc(cname(o))+'</b><span class="pill '+pc(st)+'">'+esc(st)+'</span></div>'+
    '<div class="muted" style="margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.invoiceNo)+' · '+items+'</div>'+
-   '<div class="between" style="margin-top:8px"><span class="muted">'+(o.delivery?"Delivery: "+short(o.delivery):"")+'</span><b>'+(showPay&&bal(o)>0?"Baqaya "+rs(bal(o)):rs(total(o)))+'</b></div></div>';
+   '<div class="between" style="margin-top:8px"><span class="muted">'+(o.delivery?"Delivery: "+short(o.delivery):"")+'</span><b>'+(showPay&&bal(o)>0?"Baqaya "+rs(bal(o)):rs(total(o)))+'</b></div></div></div>';
 }
 function loginScreen(){
+  if(isNative())return nativeLogin();
   var has=!!db.biz.pin;
   return '<div class="scr login"><img src="'+LOGO_ROUND+'" alt="Shabiran Mallah">'+
    '<h1 style="font-size:24px">Order &amp; Invoice Manager</h1>'+
@@ -159,25 +472,43 @@ function loginScreen(){
    '<div><span class="ok-i">✓</span>Admin panel PIN se band rehta hai</div>'+
    '<div><span class="ok-i">✓</span>Admin se backup lekar naye phone par restore karein</div></div></div></div>';
 }
+function kpi(cls,icon,label,val,fmt,color){
+  return '<div class="kpi"><div class="ico '+cls+'">'+IC[icon]+'</div><span class="muted">'+label+'</span><b'+(color?' style="color:'+color+'"':'')+' data-count="'+Math.round(val)+'" data-fmt="'+fmt+'">'+(fmt==="rsm"?rsm(val):Math.round(val))+'</b></div>';
+}
 function home(){
-  var now=new Date(),list=sorted();
-  var month=0,pend=0,today=0,due=0,soon=Date.now()+3*864e5;
-  list.forEach(function(o){
-    var c=new Date(o.created);
-    if(c.getFullYear()===now.getFullYear()&&c.getMonth()===now.getMonth())month+=total(o);
-    if(c.toDateString()===now.toDateString())today++;
-    if(bal(o)>0)pend+=bal(o);
-    if(o.status!=="Delivered"&&o.delivery&&new Date(o.delivery).getTime()<soon)due++;
-  });
-  return '<div class="scr"><div class="between"><div class="col"><span class="muted">'+esc(db.biz.name)+' · '+short(now)+'</span><h1>Dashboard</h1></div>'+
-   '<button data-act="tab" data-v="admin" aria-label="Admin panel" style="border:0;background:none;padding:0;cursor:pointer"><img src="'+LOGO_ROUND+'" alt="" style="width:44px;height:44px;border-radius:22px;object-fit:cover;display:block"></button></div>'+
-   '<div class="grid2"><div class="stat f"><span class="muted">This month\'s sale</span><b>'+rs(month)+'</b></div>'+
-   '<div class="stat"><span class="muted">Pending payments</span><b style="color:var(--danger)">'+rs(pend)+'</b></div>'+
-   '<div class="stat"><span class="muted">Today\'s orders</span><b>'+today+'</b></div>'+
-   '<div class="stat"><span class="muted">Due for delivery</span><b>'+due+'</b></div></div>'+
-   '<button class="btn dark full" data-act="new" style="min-height:52px;font-size:16px">+ New Order</button>'+
+  var st=stats(),now=new Date(),list=sorted(),big=rs(st.life).length>12?30:(rs(st.life).length>10?34:38);
+  var hero='<div class="hero"><i class="orb o1"></i><i class="orb o2"></i>'+
+   '<div class="between"><span class="hl">Lifetime earnings</span><span class="badge">Ab tak ki kul wusooli</span></div>'+
+   '<div class="big" style="font-size:'+big+'px" data-count="'+Math.round(st.life)+'" data-fmt="rs">'+rs(st.life)+'</div>'+
+   '<div class="hs">'+(st.opening>0?'Is mein '+rs(st.opening)+' app se pehle ki kamai shamil hai':'Aap ke tamam orders se mili hui raqam')+'</div>'+
+   sparkSvg(st.months)+
+   '<div class="glass3"><div class="gl"><span>Kul sale</span><b>Rs '+cmp(st.billed)+'</b></div><div class="gl"><span>Wusool</span><b>Rs '+cmp(st.rec)+'</b></div><div class="gl"><span>Baqaya</span><b>Rs '+cmp(st.pend)+'</b></div></div></div>';
+  var head='<div class="between"><div class="row" style="gap:12px;min-width:0"><button data-act="tab" data-v="admin" aria-label="Admin panel" style="border:0;background:none;padding:0;cursor:pointer;flex:none"><img src="'+LOGO_ROUND+'" alt="" style="width:50px;height:50px;border-radius:25px;object-fit:cover;display:block;box-shadow:0 4px 12px rgba(138,37,82,.3);border:2px solid #fff"></button><div class="col"><span class="muted">Assalam o Alaikum</span><b style="font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(db.biz.name)+'</b></div></div><span class="pill" style="background:#fff;border:1px solid var(--line);color:var(--muted)">'+short(now)+'</span></div>';
+  var acts='<button class="btn dark" data-act="new" style="min-height:52px;width:100%">+ New Order</button><input id="q" type="search" placeholder="Client, phone ya invoice number search karein" value="'+esc(S.q)+'" aria-label="Search orders and clients">';
+  var qq=S.q.trim().toLowerCase();
+  if(qq){var hits=list.filter(function(o){var c=client(o.clientId);return (cname(o)+" "+(c?c.phone:"")+" "+o.invoiceNo+" "+o.items.map(function(i){return i.n;}).join(" ")).toLowerCase().indexOf(qq)>-1;});
+   return '<div class="scr" style="gap:16px">'+head+acts+'<div class="between"><h2>Search results</h2><span class="muted">'+hits.length+' mile</span></div>'+(hits.length?hits.map(function(o){return orderCard(o,true);}).join(""):'<div class="panel empty">Koi order nahi mila.</div>')+'</div>'+nav();}
+  var kp='<div class="grid2">'+kpi("i1","wallet","Is mahine ki wusooli",st.mrec,"rsm")+kpi("i2","clock","Baqaya raqam",st.pend,"rsm","var(--danger)")+kpi("i3","box","Aaj ke orders",st.today,"n")+kpi("i4","truck","Delivery (3 din mein)",st.due,"n")+'</div>';
+  var tot6=st.months.reduce(function(s,m){return s+m.val;},0);
+  var chart='<div class="card"><div class="between"><span class="ct">Maheene ki wusooli</span><span class="pill" style="background:var(--soft);color:#8A2552">6 maheene</span></div><div class="muted" style="margin:2px 0 8px">'+(tot6?'Pichle 6 maheenon mein '+rs(tot6):'Abhi koi wusooli nahi')+'</div>'+barChart(st.months)+'</div>';
+  var seg=function(c,col){return st.total?'<i style="width:'+(c/st.total*100).toFixed(1)+'%;background:'+col+'"></i>':"";};
+  var lg=function(col,l,v){return '<span class="lg"><i class="dot" style="background:'+col+'"></i>'+l+' <b style="color:var(--ink)">'+v+'</b></span>';};
+  var coll='<div class="card"><span class="ct">Wusooli aur orders</span><div class="row" style="gap:14px;margin-top:10px">'+ringSvg(st.pct)+
+   '<div class="col" style="gap:12px;flex:1;min-width:0"><div class="lg"><i class="dot" style="background:#B03A6B"></i>Wusool<b style="margin-left:auto;color:var(--ink)">'+rsm(st.coll)+'</b></div><div class="lg"><i class="dot" style="background:#F2D3DF"></i>Baqaya<b style="margin-left:auto;color:var(--ink)">'+rsm(st.pend)+'</b></div></div></div>'+
+   '<div class="seg" style="margin-top:16px" role="img" aria-label="Orders ki status">'+seg(st.cnt["Pending"],"#E0A93B")+seg(st.cnt["In progress"],"#3B82C4")+seg(st.cnt["Delivered"],"#2E9E6B")+'</div>'+
+   '<div class="row" style="gap:14px;margin-top:10px;flex-wrap:wrap">'+lg("#E0A93B","Pending",st.cnt["Pending"])+lg("#3B82C4","In progress",st.cnt["In progress"])+lg("#2E9E6B","Delivered",st.cnt["Delivered"])+'</div></div>';
+  var mxs=st.top.length?st.top[0].sum:1;
+  var topc='<div class="card"><span class="ct">Sab se bade clients</span>'+(st.top.length?st.top.map(function(t){
+    var c=client(t.id);
+    return '<div style="margin-top:12px"><div class="between"><span style="font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(c?c.name:"Client")+'</span><b>'+rsm(t.sum)+'</b></div><div class="muted" style="margin:2px 0 6px;font-size:12px">'+t.n+' orders</div><div class="bar2"><i style="width:'+Math.max(6,Math.round(t.sum/mxs*100))+'%"></i></div></div>';
+  }).join(""):'<p class="muted" style="margin:10px 0 0">Orders aate hi yahan sab se bade clients nazar aayenge.</p>')+'</div>';
+  var upc='<div class="card"><span class="ct">Aane wali deliveries</span>'+(st.up.length?st.up.map(function(o){
+    var d=dueTxt(o);
+    return '<div class="between tap" data-act="open" data-id="'+o.id+'" style="margin-top:12px;gap:10px"><div class="col" style="min-width:0"><span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(cname(o))+'</span><span class="muted" style="font-size:12px">'+esc(o.invoiceNo)+' · '+short(o.delivery)+'</span></div><span class="pill" style="background:#fff;border:1px solid var(--line);color:'+d.c+'">'+d.t+'</span></div>';
+  }).join(""):'<p class="muted" style="margin:10px 0 0">Koi delivery baqi nahi.</p>')+'</div>';
+  return '<div class="scr" style="gap:16px">'+head+hero+acts+kp+chart+coll+topc+upc+
    '<div class="between"><h2>Recent orders</h2><button data-act="tab" data-v="orders" style="border:0;background:none;color:var(--accent);font-weight:600;cursor:pointer;min-height:44px">See all</button></div>'+
-   (list.length?list.slice(0,5).map(function(o){return orderCard(o,false);}).join(""):'<div class="panel empty">Abhi koi order nahi. "New Order" dabayein.</div>')+
+   (list.length?list.slice(0,4).map(function(o){return orderCard(o,false);}).join(""):'<div class="panel empty">Abhi koi order nahi. "New Order" dabayein.</div>')+
    '</div>'+nav();
 }
 function clientsScreen(){
@@ -212,6 +543,9 @@ function newOrder(){
    '<div><label for="cid">Client</label><div class="row"><select id="cid" data-d="cid">'+opts+'</select><button class="btn alt" data-act="addClient" style="padding:0 14px" aria-label="New client">+ New</button></div></div>'+
    '<div><label for="dl">Delivery date</label><input id="dl" type="date" data-d="delivery" value="'+esc(d.delivery)+'"></div>'+
    '<h2>Items</h2><div>'+rows+'</div><button class="btn dash full" data-act="addRow">+ Add item</button>'+
+   '<h2>Order ki photo</h2><p class="muted" style="margin:0">Design ya kapre ki photo lagayein, taake baad mein order kholne par pata chale kya order kiya tha.</p>'+
+   '<div class="phs">'+d.photos.map(function(p,i){return '<div class="th"><img alt="Order photo" src="'+p.url+'"><button class="x" data-act="rmDraftPhoto" data-i="'+i+'" aria-label="Photo hatayein">×</button></div>';}).join("")+'</div>'+
+   '<button class="btn dash full" data-act="pickPh">+ Photo add karein</button><input id="ph" type="file" accept="image/*" multiple hidden>'+
    '<div class="grid2"><div><label for="adv">Advance payment</label><input id="adv" data-d="adv" type="number" inputmode="decimal" min="0" value="'+esc(d.adv)+'"></div>'+
    '<div><label for="dis">Discount</label><input id="dis" data-d="disc" type="number" inputmode="decimal" min="0" value="'+esc(d.disc)+'"></div></div>'+
    '<div class="panel"><div class="tot"><span>Total</span><span id="tTot"></span></div><div class="tot"><span>Advance</span><span id="tAdv"></span></div><div class="tot" style="color:var(--ink);font-weight:700;font-size:16px"><span>Balance</span><span id="tBal"></span></div></div>'+
@@ -237,14 +571,19 @@ function invoiceScreen(){
    '<table><thead><tr><th style="width:42%">Item</th><th class="r" style="width:12%">Qty</th><th class="r" style="width:22%">Rate</th><th class="r" style="width:24%">Amount</th></tr></thead><tbody>'+rows+'</tbody></table>'+
    '<div style="margin-top:10px"><div class="tot"><span>Subtotal</span><span>'+rs(sub(o))+'</span></div>'+(o.discount?'<div class="tot"><span>Discount</span><span>- '+rs(o.discount)+'</span></div>':"")+
    '<div class="tot"><span>Advance paid</span><span>- '+rs(o.advance||0)+'</span></div><div class="tot big"><span>Balance due</span><span>'+rs(bal(o))+'</span></div></div></div>'+
-   '<div class="panel noprint"><label for="st">Order status</label><select id="st" data-act="status">'+STATUSES.map(function(s){return '<option'+(o.status===s?" selected":"")+'>'+s+'</option>';}).join("")+'</select>'+
+   photoPanel(o)+'<div class="panel noprint"><label for="st">Order status</label><select id="st" data-act="status">'+STATUSES.map(function(s){return '<option'+(o.status===s?" selected":"")+'>'+s+'</option>';}).join("")+'</select>'+
    '<div class="grid2" style="margin-top:10px"><button class="btn alt" data-act="addPay">+ Add payment</button><button class="btn dng" data-act="delOrder">Delete order</button></div></div></div>'+
    '<div class="bar noprint"><button class="btn wa" data-act="wa" style="flex:1.5">'+(isNative()?"Share invoice":"Share on WhatsApp")+'</button>'+(isNative()?"":'<button class="btn alt" data-act="print">Save PDF</button>')+'</div>';
 }
 function adminScreen(){
-  var b=db.biz;
+  var b=db.biz,acct="";
+  if(isNative()){
+    acct=CLOUD.user?
+     '<div class="panel"><div class="between"><b style="font-size:16px">Google account</b><span class="pill p-Paid">Connected</span></div><div class="muted" style="margin:6px 0;word-break:break-all">'+esc(CLOUD.user.email||"")+'</div><div class="muted" id="cst" style="color:var(--ink);margin-bottom:12px">'+esc(CLOUD.status||"Backup khud hota rahega")+'</div><div class="grid2"><button class="btn" data-act="cloudBackup">Backup abhi</button><button class="btn alt" data-act="cloudRestore">Cloud se restore</button></div><button class="btn dng full" data-act="gSignOut" style="margin-top:10px">Sign out</button></div>'
+     :'<div class="panel"><b style="font-size:16px">Cloud backup band hai</b><p class="muted" style="margin:6px 0 12px">Google se login karein to data khud cloud mein save hoga.</p><div class="muted" id="cst" style="color:var(--danger);margin-bottom:10px">'+esc(CLOUD.status||"")+'</div><button class="btn full" data-act="gl">Continue with Google</button><div class="err" id="err" style="word-break:break-word">'+esc(S.err)+'</div></div>';
+  }
   return '<div class="scr"><h1>Admin Panel</h1>'+
-   '<div class="panel row"><img src="'+LOGO_ROUND+'" alt="" style="width:52px;height:52px;border-radius:26px;object-fit:cover"><div class="col" style="flex:1"><b style="font-size:16px">'+esc(b.name)+'</b><span class="muted">'+db.clients.length+' clients · '+db.orders.length+' orders</span></div><span class="pill" style="background:var(--soft);color:#8A2552">Owner</span></div>'+
+   '<div class="panel row"><img src="'+LOGO_ROUND+'" alt="" style="width:52px;height:52px;border-radius:26px;object-fit:cover"><div class="col" style="flex:1"><b style="font-size:16px">'+esc(b.name)+'</b><span class="muted">'+db.clients.length+' clients · '+db.orders.length+' orders</span></div><span class="pill" style="background:var(--soft);color:#8A2552">Owner</span></div>'+acct+
    '<div class="panel"><b style="font-size:16px">Backup</b><p class="muted" style="margin:6px 0 12px">Data is phone mein save hai. Phone badalne se pehle backup file bana kar apne paas rakhein.</p>'+
    '<div class="grid2"><button class="btn" data-act="export">Backup now</button><button class="btn alt" data-act="restore">Restore data</button></div><input id="rf" type="file" accept="application/json,.json" hidden></div>'+
    '<div class="panel"><b style="font-size:16px">Business settings</b><div style="margin-top:12px">'+
@@ -252,22 +591,24 @@ function adminScreen(){
    '<div class="field"><label for="bp">Phone (invoice par)</label><input id="bp" type="tel" value="'+esc(b.phone)+'"></div>'+
    '<div class="field"><label for="ba">Address (invoice par)</label><input id="ba" value="'+esc(b.address)+'"></div>'+
    '<div class="field"><label for="bx">Invoice number prefix</label><input id="bx" value="'+esc(b.prefix)+'"></div>'+
-   '<div class="field"><label for="bpin">Naya PIN (khali chhorein to wahi rahega)</label><input id="bpin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>'+
+   '<div class="field"><label for="bo">App se pehle ki kamai, Rs (lifetime earnings mein jama hogi)</label><input id="bo" type="number" inputmode="decimal" min="0" value="'+esc(b.opening||"")+'"></div>'+
+   (isNative()?"":'<div class="field"><label for="bpin">Naya PIN (khali chhorein to wahi rahega)</label><input id="bpin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>')+
    '<button class="btn full" data-act="saveBiz">Save settings</button></div></div>'+
-   '<button class="btn dng full" data-act="lock">Lock app</button>'+
+   (isNative()?"":'<button class="btn dng full" data-act="lock">Lock app</button>')+
    (memOnly?'<div class="err">Browser storage band hai, data band karne par chala jayega.</div>':"")+'</div>'+nav();
 }
 
 /* ---------- render ---------- */
 function render(){
   var h;
-  if(!S.unlocked)h=loginScreen();
+  if(S.boot)h=bootScreen();
+  else if(!S.unlocked)h=loginScreen();
   else if(S.view==="new")h=newOrder();
   else if(S.view==="inv")h=invoiceScreen();
   else h={home:home,clients:clientsScreen,orders:function(){return listScreen(false);},inv:function(){return listScreen(true);},admin:adminScreen}[S.tab]();
   var a=document.getElementById("app"),y=window.scrollY;
   a.innerHTML=h;
-  if(S.view==="new")updTotals();
+  if(S.view==="new")updTotals();loadPhotos();if(S.unlocked&&!S.boot&&S.view===null&&S.tab==="home"&&S.anim){S.anim=false;countUp();}
   window.scrollTo(0,S.keepScroll?y:0);S.keepScroll=false;
 }
 
@@ -332,12 +673,40 @@ function act(el){
       db.biz.pin=v;save();
     }else if(v!==db.biz.pin){S.err="PIN ghalat hai";return render();}
     S.err="";S.unlocked=true;try{sessionStorage.setItem("sm_ok","1");}catch(e){}render();break;}
+  case "gl":{
+    if(S.busy)return;
+    S.busy=true;S.err="";render();
+    cloudApi().signIn().then(function(u){
+      CLOUD.user=u;CLOUD.offline=false;try{localStorage.setItem("sm_mode","google");}catch(e){}
+      S.busy=false;if(!S.unlocked){S.unlocked=true;S.tab="home";}
+      render();return cloudSync();
+    }).catch(function(e){S.busy=false;S.err="Login nahi ho saka: "+errText(e);render();});
+    break;}
+  case "skipLogin":try{localStorage.setItem("sm_mode","local");}catch(e){}S.unlocked=true;S.tab="home";render();break;
+  case "gSignOut":
+    if(confirm("Sign out karein? Is phone ka data phone mein rahega.")){
+      clearTimeout(CLOUD.timer);
+      cloudApi().signOut().then(function(){
+        CLOUD.user=null;CLOUD.status="";try{localStorage.removeItem("sm_mode");}catch(e){}
+        S.unlocked=false;S.err="";render();
+      });
+    }
+    break;
+  case "cloudBackup":cloudPush();break;
+  case "cloudRestore":
+    cloudApi().pull().then(function(r){
+      if(!r){alert("Cloud mein abhi koi backup nahi hai");return;}
+      if(confirm("Is phone ka data cloud ke backup ("+fmtTime(r.ts)+") se badal dein?")){
+        applyCloud(r);S.keepScroll=true;render();alert("Restore ho gaya");
+      }
+    }).catch(function(e){alert("Restore nahi hua: "+errText(e));});
+    break;
   case "lock":S.unlocked=false;try{sessionStorage.removeItem("sm_ok");}catch(e){}render();break;
-  case "tab":S.tab=el.getAttribute("data-v");S.view=null;S.q="";render();break;
+  case "tab":S.tab=el.getAttribute("data-v");S.view=null;S.q="";S.anim=(S.tab==="home");render();break;
   case "filter":S.f[el.getAttribute("data-k")]=el.getAttribute("data-v");S.keepScroll=true;render();break;
   case "open":S.oid=id;S.view="inv";render();break;
-  case "back":S.view=null;S.draft=null;render();break;
-  case "new":S.draft={cid:"",delivery:"",rows:[{n:"",q:1,r:""}],adv:"",disc:""};S.view="new";render();break;
+  case "back":if(S.draft&&S.draft.photos)S.draft.photos.forEach(function(p){pdel(p.id);});S.view=null;S.draft=null;render();break;
+  case "new":S.draft={cid:"",delivery:"",rows:[{n:"",q:1,r:""}],adv:"",disc:"",photos:[]};S.view="new";render();break;
   case "addRow":S.draft.rows.push({n:"",q:1,r:""});S.keepScroll=true;render();break;
   case "delRow":S.draft.rows.splice(+el.getAttribute("data-i"),1);S.keepScroll=true;render();break;
   case "addClient":clientForm(null,function(c){if(S.draft&&c)S.draft.cid=c.id;S.keepScroll=true;render();});break;
@@ -347,7 +716,7 @@ function act(el){
     var items=d.rows.filter(function(r){return r.n.trim();}).map(function(r){return {n:r.n.trim(),q:Math.max(1,Math.round(num(r.q))||1),r:num(r.r)};});
     if(!d.cid){err.textContent="Pehle client chunein";return;}
     if(!items.length){err.textContent="Kam az kam aik item likhein";return;}
-    var o={id:uid(),clientId:d.cid,items:items,delivery:d.delivery,status:"Pending",advance:num(d.adv),discount:num(d.disc),created:Date.now(),
+    var o={id:uid(),clientId:d.cid,items:items,delivery:d.delivery,status:"Pending",advance:num(d.adv),discount:num(d.disc),created:Date.now(),photos:d.photos.map(function(p){return p.id;}),pays:num(d.adv)>0?[{t:Date.now(),a:num(d.adv)}]:[],
       invoiceNo:(db.biz.prefix||"INV-")+(db.biz.next++)};
     db.orders.push(o);save();S.draft=null;
     if(el.getAttribute("data-go")==="1"){S.oid=o.id;S.view="inv";}else S.view=null;
@@ -356,13 +725,13 @@ function act(el){
     var o2=order(S.oid);
     var m=modal('<h2 style="margin-bottom:12px;font-size:20px">Add payment</h2><div class="muted" style="margin-bottom:10px">Baqaya: '+rs(bal(o2))+'</div><div class="field"><label for="pa">Amount (Rs)</label><input id="pa" type="number" inputmode="decimal" min="0"></div><div class="grid2"><button class="btn alt" id="px">Cancel</button><button class="btn" id="ps">Save</button></div>');
     m.querySelector("#px").onclick=function(){m.remove();};
-    m.querySelector("#ps").onclick=function(){var n=num(m.querySelector("#pa").value);if(n>0){o2.advance=(o2.advance||0)+n;save();}m.remove();S.keepScroll=true;render();};
+    m.querySelector("#ps").onclick=function(){var n=num(m.querySelector("#pa").value);if(n>0){if(!o2.pays)o2.pays=o2.advance?[{t:o2.created,a:o2.advance}]:[];o2.pays.push({t:Date.now(),a:n});o2.advance=(o2.advance||0)+n;save();}m.remove();S.keepScroll=true;render();};
     break;}
   case "delOrder":{
     var o3=order(S.oid);
-    var m2=modal('<h2 style="margin-bottom:8px;font-size:20px">Order delete karein?</h2><p class="muted">'+esc(o3.invoiceNo)+' hamesha ke liye delete ho jayega.</p><div class="grid2"><button class="btn alt" id="dx">Nahi</button><button class="btn dng" id="dy">Delete</button></div>');
+    var m2=modal('<h2 style="margin-bottom:8px;font-size:20px">Order delete karein?</h2><p class="muted">'+esc(o3.invoiceNo)+' hamesha ke liye delete ho jayega.'+(o3.advance?' Is order ki wusool shuda raqam '+rs(o3.advance)+' lifetime earnings se bhi kam ho jayegi.':"")+'</p><div class="grid2"><button class="btn alt" id="dx">Nahi</button><button class="btn dng" id="dy">Delete</button></div>');
     m2.querySelector("#dx").onclick=function(){m2.remove();};
-    m2.querySelector("#dy").onclick=function(){db.orders=db.orders.filter(function(x){return x.id!==o3.id;});save();m2.remove();S.view=null;render();};
+    m2.querySelector("#dy").onclick=function(){(o3.photos||[]).forEach(function(id){pdel(id);});db.orders=db.orders.filter(function(x){return x.id!==o3.id;});save();m2.remove();S.view=null;render();};
     break;}
   case "wa":{
     var o4=order(S.oid),c=client(o4.clientId),num2=waNumber(c&&c.phone);
@@ -372,11 +741,15 @@ function act(el){
       window.open("https://wa.me/"+num2+"?text="+encodeURIComponent(waText(o4)),"_blank");
     }
     break;}
+  case "pickPh":document.getElementById("ph").click();break;
+  case "pickPh2":document.getElementById("ph2").click();break;
+  case "rmDraftPhoto":{var pp=S.draft.photos.splice(+el.getAttribute("data-i"),1)[0];if(pp)pdel(pp.id);S.keepScroll=true;render();break;}
+  case "viewPhoto":viewPhoto(el.getAttribute("data-pid"));break;
   case "print":window.print();break;
   case "saveBiz":{
     var b=db.biz;b.name=document.getElementById("bn").value.trim()||"Shabiran Mallah";b.phone=document.getElementById("bp").value.trim();
-    b.address=document.getElementById("ba").value.trim();b.prefix=document.getElementById("bx").value.trim()||"INV-";
-    var np=document.getElementById("bpin").value.trim();
+    b.address=document.getElementById("ba").value.trim();b.prefix=document.getElementById("bx").value.trim()||"INV-";b.opening=num(document.getElementById("bo").value);
+    var pe=document.getElementById("bpin"),np=pe?pe.value.trim():"";
     if(np){if(!/^\d{4,8}$/.test(np)){alert("PIN mein 4 se 8 digit hone chahiyen");return;}b.pin=np;}
     save();alert("Settings save ho gayi");S.keepScroll=true;render();break;}
   case "export":{
@@ -401,6 +774,7 @@ document.addEventListener("click",function(e){
 });
 document.addEventListener("change",function(e){
   var t=e.target;
+  if((t.id==="ph"||t.id==="ph2")&&t.files&&t.files.length){addPhotos(t.files,t.id==="ph"?"draft":S.oid);t.value="";return;}
   if(t.id==="rf"&&t.files&&t.files[0]){
     var r=new FileReader();
     r.onload=function(){
@@ -426,7 +800,15 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Enter"&&e.target.id==="pin"){var b=document.querySelector('[data-act="login"]');if(b)act(b);}
 });
 
-load();render();
+load();
+if(isNative()){
+  var mode="";try{mode=localStorage.getItem("sm_mode")||"";}catch(e){}
+  S.unlocked=false;
+  if(mode==="local")S.unlocked=true;
+  else if(mode==="google"){S.boot=true;render();cloudBoot();}
+}
+S.anim=true;
+if(!S.boot)render();
 })();
 </script>
 </body>
